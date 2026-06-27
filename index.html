@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>추리발표</title>
+<style>
+  :root{
+    --bg:#0c0e13; --panel:#151823; --line:#2a3040; --ink:#e9ecf2; --muted:#8b93a6;
+    --mina:#5fb4ff; --toki:#ff6b6b; --tsuki:#7ee0c0; --gold:#ffd54a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{
+    background:radial-gradient(130% 100% at 50% 0%,#171b27 0%,var(--bg) 60%);
+    color:var(--ink);
+    font-family:"Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
+    display:flex;flex-direction:column;align-items:center;height:100%;overflow:hidden;
+  }
+  #top{width:100%;max-width:720px;padding:12px 18px 8px;text-align:center}
+  #top h1{margin:0;font-size:16px;letter-spacing:3px;color:#dfe3ea;font-weight:700}
+
+  #stage{width:100%;max-width:720px;flex:1;display:flex;flex-direction:column;
+         min-height:0;padding:0 14px 10px;cursor:pointer}
+  #log{flex:1;overflow-y:auto;padding:10px 4px 6px;display:flex;flex-direction:column;gap:12px;
+       scroll-behavior:smooth}
+  .row{display:flex}
+  .row.L{justify-content:flex-start}
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+
+  /* 나레이션 (미나토) */
+  .narr{align-self:stretch;padding:4px 6px 4px 16px;border-left:3px solid rgba(95,180,255,.5);
+        color:#c6cdda;font-style:italic;line-height:1.75;font-size:15px;white-space:pre-wrap;
+        animation:rise .22s ease}
+  .narr .ntag{display:block;font-style:normal;font-size:11px;font-weight:800;color:var(--mina);
+        margin-bottom:4px;letter-spacing:1px}
+
+  /* 대사 말풍선 */
+  .bubble{position:relative;max-width:82%;background:var(--panel);border:1px solid var(--line);
+          border-left:4px solid var(--tsuki);border-radius:12px;padding:10px 14px;
+          animation:rise .22s ease}
+  .bubble .name{font-size:12px;font-weight:800;margin-bottom:3px;color:var(--tsuki)}
+  .bubble .txt{font-size:15px;line-height:1.65;color:#eef1f6;white-space:pre-wrap}
+
+  /* 규칙 안내 */
+  .rules{align-self:stretch;background:#141a26;border:1px solid #2e3a50;border-radius:12px;
+         padding:14px 18px;line-height:1.8;font-size:13.5px;color:#cfd6e4;white-space:pre-wrap;
+         animation:rise .22s ease}
+  .rules .rtag{display:block;font-size:12px;font-weight:800;color:var(--gold);
+         margin-bottom:8px;letter-spacing:1px}
+
+  #hint{height:22px;text-align:center;color:var(--muted);font-size:12px;
+        padding-top:2px;user-select:none;animation:pulse 1.4s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:.4}50%{opacity:.9}}
+
+  #start{display:none;align-self:center;margin:10px 0 16px;
+         background:linear-gradient(180deg,#243047,#1a2235);border:1px solid var(--gold);
+         color:var(--gold);font-weight:800;font-size:15px;letter-spacing:1px;
+         padding:13px 26px;border-radius:12px;cursor:pointer;font-family:inherit;
+         box-shadow:0 0 0 3px rgba(255,213,74,.12);animation:rise .25s ease}
+  #start:hover{background:#2a3550;color:#fff}
+</style>
+</head>
+<body>
+  <div id="top"><h1>추리발표</h1></div>
+  <div id="stage">
+    <div id="log"></div>
+    <button id="start">이능 루트 시작 &rarr;</button>
+    <div id="hint">▼ 클릭하여 계속</div>
+  </div>
+
+<script>
+/* ============================================================
+   대본 — 여기만 고치면 됩니다.
+   {n:"..."}            = 나레이션 (미나토가 읽음)
+   {s:"츠키시로", t:"..."} = 대사
+   {rules:"..."}        = 규칙 안내 박스
+   ============================================================ */
+const NEXT_URL = "https://anjaeheung.github.io/trial-game2/";   // 이능 루트(추궁 II)
+
+const STORY = [
+ {n:`나와 츠키시로 씨는 모든 조사를 마치고, 무대 위에서 객석에 있는 토키토를 조용히 바라보았다.`},
+ {n:`그러자 그는 내려다보이고 있다는 구도를 견딜 수 없었는지, 무대 위로 올라왔다.`},
+ {n:`조명에 비친 무대 위에서 전원의 표정은 같았지만, 내포된 의미는 저마다 달랐다.`},
+ {n:`토키토는 사람을 비웃는 듯한 미소. 이쵸우 렌지는 카메라를 돌리며 흥분으로 가득 찬 미소.`},
+ {n:`그리고 나는 허세와 긴장으로 가득 찬 미소. 마지막으로 카구야 씨는 나를 안심시키려는 듯한 미소.`},
+ {n:`배우는 모두 모였다.`},
+ {n:`……지금 이 순간을 카메라 너머로 수만 명의 사람들이 뚫어지게 쳐다보고 있겠지. 이제 물러설 수 없다. 쌓아온 모든 조사를 쏟아붓는 거다.`},
+
+ {s:"츠키시로", t:`토키토 씨, 결론부터 말씀드리죠. 당신이 범인입니다. 저희는 그것을 뒷받침하는 두 가지 추리 발표를 진행하겠습니다.`},
+ {s:"츠키시로", t:`어느 쪽을 믿을지는 당신에게 달려 있습니다.`},
+ {s:"츠키시로", t:`첫 번째는 저의 추리. ……동화 같은, 신비로운 『만약에』의 이야기입니다.`},
+ {s:"츠키시로", t:`당신이 말하는 『이능』이 당신에게 있었다면, 이라는 가설 아래 생각했습니다. 바보 같은 이야기일지도 모르지만……`},
+ {s:"츠키시로", t:`분명 당신은 마음에 들어 할 거예요. 완전 범죄를 꿈꾸는 당신에게 있어, 자신이 한 일을 누군가 맞히는 것은 짜릿한 일일 테니까요.`},
+ {s:"츠키시로", t:`그럼 시작하죠. 이 사건의 진상 해결을.`},
+
+ {rules:`논리 루트 종료 시에 신용도를 1 이상으로 종료하는 것이 토키토 센리에 대한 승리 조건이 됩니다. 이 장면에서 신용도가 0 이하가 된다고 해서 즉시 배드 엔딩이 되는 것은 아니니 안심하십시오.
+
+다만, 마이너스는 됩니다. (예: 신용도 3인 상태에서 -6이 되면 신용도는 -3이 됩니다) 신용도는 추리 피로 시작 전의 수치를 참조하며, 그 값부터 스타트하게 됩니다.
+
+이제부터 시작되는 이능 루트에서는 토키토에게 진실을 들이대는 것이 목적입니다. 세상 일반에는 받아들여지기 힘든 추리를 전개하기 때문에 신용도는 계속 떨어지기만 할 것입니다. 가능한 한 신용도의 저하를 억제해 주십시오.`},
+];
+
+/* ============================================================
+   엔진
+   ============================================================ */
+const log=document.getElementById('log');
+const stage=document.getElementById('stage');
+const hint=document.getElementById('hint');
+const startBtn=document.getElementById('start');
+let i=0, done=false;
+
+function narr(text, showTag){
+  const d=document.createElement('div'); d.className='narr';
+  if(showTag){ const t=document.createElement('span'); t.className='ntag'; t.textContent='미나토'; d.appendChild(t); }
+  d.appendChild(document.createTextNode(text));
+  log.appendChild(d); log.scrollTop=log.scrollHeight;
+}
+function dlg(name,text){
+  const row=document.createElement('div'); row.className='row L';
+  const b=document.createElement('div'); b.className='bubble';
+  const nm=document.createElement('div'); nm.className='name'; nm.textContent=name;
+  const tx=document.createElement('div'); tx.className='txt'; tx.textContent=text;
+  b.appendChild(nm); b.appendChild(tx); row.appendChild(b);
+  log.appendChild(row); log.scrollTop=log.scrollHeight;
+}
+function rulesBox(text){
+  const d=document.createElement('div'); d.className='rules';
+  const t=document.createElement('span'); t.className='rtag'; t.textContent='📜 규칙 안내';
+  d.appendChild(t); d.appendChild(document.createTextNode(text));
+  log.appendChild(d); log.scrollTop=log.scrollHeight;
+}
+function advance(){
+  if(done) return;
+  if(i>=STORY.length){ finish(); return; }
+  const step=STORY[i];
+  const prevWasNarr = i>0 && STORY[i-1].n!=null;
+  i++;
+  if(step.n!=null) narr(step.n, !prevWasNarr);
+  else if(step.rules!=null) rulesBox(step.rules);
+  else dlg(step.s, step.t);
+}
+function finish(){
+  done=true; hint.style.display='none';
+  startBtn.style.display='block';
+  startBtn.scrollIntoView({behavior:'smooth'});
+}
+startBtn.addEventListener('click',e=>{ e.stopPropagation(); window.location.href=NEXT_URL; });
+stage.addEventListener('click',e=>{ if(e.target.closest('button')) return; advance(); });
+advance();
+</script>
+</body>
+</html>
